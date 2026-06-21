@@ -1,0 +1,5 @@
+scraping/sf.json
+db.sqlite
+assets/*.woff2
+assets/event-calendar.min.*
+__pycache__/

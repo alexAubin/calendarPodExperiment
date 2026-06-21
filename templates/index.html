@@ -1,0 +1,196 @@
+{% extends "base.html" %}
+{% block main %}
+<style>
+    body {
+        /*font-family: -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,"Noto Sans",sans-serif,"Apple Color Emoji","Segoe UI Emoji","Segoe UI Symbol","Noto Color Emoji";*/
+        font-family: VT323,Small,monospace;
+        --font-size-base: 14px;
+        --font-size-base-mobile: 16px;
+        --line-height-base: 1.4;
+        --color-border: rgba(255,155,0,.27);
+        --theme-font-mono: VT323,Small,monospace;
+        --text-shadow-color: rgba(255,155,0,.5);
+        --fg: #ff9a10;
+        --fg-dim: #a65e00;
+        --bg: #170800;
+        color: var(--fg);
+        text-shadow: 0 0 6px var(--text-shadow-color),0 0 32px var(--fg-dim);
+        font-size: 18px;
+        background-color: var(--bg);
+    }
+    *::selection {
+        color: var(--bg);
+        background-color: var(--fg);
+    }
+    #crt-background {
+        content: "";
+        width: 100%;
+        height: 100%;
+        /*display: block;*/
+        display: none;
+        position: absolute;
+        top: 0;
+        left: 0;
+        z-index: -1;
+        background: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAwAAAAGCAYAAAD37n+BAAAALElEQVQYV2NkYGD4/x9IMAIxAxoDmzhIHfU0gCxFB9S1AacfsFmNJQzAoQIAH84j/OCkeYUAAAAASUVORK5CYII=");
+        opacity: .1;
+    }
+
+    .crt-lines {
+        --crt-px: 4px;
+        --crt-grid-v: 0.3;
+        --crt-grid-h: 0.3;
+        /*--crt-grid-bg: rgba(14, 13, 11, .3);*/
+        --crt-grid-bg: rgba(236, 176, 60, 0.5);
+        --crt-padding: 200px;
+    }
+    .crt-lines::before {
+        z-index: 2;
+        opacity: var(--crt-grid-v);
+        background-image: repeating-linear-gradient(to right,transparent 0px,transparent calc(var(--crt-px) - 1px),var(--crt-grid-bg) calc(var(--crt-px) - 1px),var(--crt-grid-bg) var(--crt-px));
+        background-size: var(--crt-px) 100%;
+    }
+    .crt-lines::after {
+        z-index: 3;
+        opacity: var(--crt-grid-h);
+        background-image: repeating-linear-gradient(to bottom,transparent 0px,transparent calc(var(--crt-px) - 1px),var(--crt-grid-bg) calc(var(--crt-px) - 1px),var(--crt-grid-bg) var(--crt-px));
+        background-size: 100% var(--crt-px);
+    }
+    .crt-lines::before, .crt-lines::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        mask-image: linear-gradient(to right,transparent,black var(--crt-padding),black calc(100% - var(--crt-padding)),transparent),linear-gradient(to bottom,transparent,black var(--crt-padding),black calc(100% - var(--crt-padding)),transparent);
+        mask-composite: intersect;
+        -webkit-mask-image: linear-gradient(to right,transparent,black var(--crt-padding),black calc(100% - var(--crt-padding)),transparent),linear-gradient(to bottom,transparent,black var(--crt-padding),black calc(100% - var(--crt-padding)),transparent);
+        -webkit-mask-composite: source-in;
+    }
+
+    @font-face {
+        font-family: VT323;
+        src: url({{ url_for('static', filename='VT323-Regular.CeuM-Ck-.woff2') }}) format("woff2");
+        font-style: normal;
+        font-weight: 400;
+        font-display: swap;
+        size-adjust: 145%;
+    }
+    #ec {
+        width: 70%;
+        margin: 30px auto;
+    }
+    .ec {
+        --ec-event-col-gap: 0.15em;
+        --ec-bg-color: var(--bg);
+        --ec-border-color: var(--fg);
+        --ec-button-border-color: var(--color-border);
+        --ec-button-active-bg-color: var(--fg);
+        --ec-button-active-border-color: var(--fg);
+        --ec-button-active-text-color: var(--bg);
+        --ec-today-bg-color: #533915;
+        --ec-event-bg-color: rgba(59, 30, 138, 0.81);
+    }
+    .ec-button {
+        font-family: var(--theme-font-mono);
+        border-width: 3px;
+    }
+    .ec-event {
+        border-radius: 0;
+    }
+    .ec-list .ec-main {
+        border: none;
+    }
+    .ec-list .ec-day {
+        margin-bottom: 2em;
+        margin-right: 0.1em;
+        /*border: 2px solid var(--fg);
+          border-radius: 0.25rem;*/
+        border: none;
+        background: none;
+    }
+    .ec-list .ec-day .ec-event {
+        box-shadow: none;
+        border-bottom: 3px solid var(--color-border);
+    }
+    .ec-list .ec-day-head {
+        justify-content: center;
+        padding: 1em 0.2em;
+        border: none;
+        background: none;
+    }
+    .ec-list .ec-day .ec-event-time::after {
+        content: "•";
+        padding-left: 0.25em;
+    }
+    .ec-list .ec-day-head time {
+        color: var(--bg);
+        background-color: var(--fg);
+        text-shadow: none;
+        padding: 0 1em;
+    }
+    .ec-list .ec-day-head time::selection {
+        color: var(--fg);
+        background-color: var(--bg);
+    }
+    .ec-list .ec-day-head .ec-day-side {
+        display: none;
+    }
+    .ec-list .ec-day .ec-event {
+        background: none;
+    }
+    .ec-list .ec-day .ec-event .ec-event-body {
+        flex-direction: row;
+    }
+    .ec-list .ec-day .ec-event .ec-event-time {
+        width: 4em;
+    }
+</style>
+
+<div id="crt-background"></div>
+<div id="ec" class="crt-lines"></div>
+
+<script>
+    let ec = EventCalendar.create(document.getElementById('ec'), {
+        view: 'listMonth',
+        height: "700px",
+        headerToolbar: {
+            start: 'prev,next today',
+            center: 'title',
+            end: 'listMonth,timeGridWeek,dayGridMonth',
+        },
+        firstDay: 1,
+        views: {
+            listMonth: {
+                duration: {months: 3},
+                displayEventEnd: false,
+                listDayFormat: {year: 'numeric', month: 'long', day: 'numeric', weekday: 'long'},
+                headerToolbar: {
+                    center: 'title',
+                    end: 'listMonth,timeGridWeek,dayGridMonth',
+                },
+            },
+            timeGridWeek: {
+                displayEventEnd: false,
+            }
+        },
+        buttonText: text => ({...text, listMonth: 'liste', timeGridWeek: 'semaine', dayGridMonth: 'mois'}),
+        scrollTime: '09:00',
+        dayMaxEvents: true,
+        nowIndicator: true,
+        editable: false,
+        eventDragMinDistance: 9999,
+        events: [
+            {% for event in events %}
+            {
+                start: '{{ event.date_start.isoformat() }}',      
+                end: '{{ event.date_end.isoformat() }}',      
+                title:  '{{ event.title }}',
+                editable: false,
+            },
+            {% endfor %}
+        ]
+    });
+
+</script>
+
+{% endblock %}
